@@ -64,6 +64,7 @@ const byDisplayOrder = (a: { displayOrder?: number | null }, b: { displayOrder?:
 const orUndefined = (value: string | null | undefined) => (value ? value : undefined)
 
 // ---------------------------------------------------------------- startups
+const STAGE_ORDER: StartupStatus[] = ['PRE_INCUBATED', 'INCUBATED', 'FUNDED']
 type ApiPerson = { name: string; role?: string; linkedin?: string; email?: string; imageUrl?: string }
 type ApiStartup = {
   id: number
@@ -95,7 +96,7 @@ export async function loadStartups(): Promise<Startup[]> {
     id: item.id,
     name: item.name,
     sector: item.sector ?? '',
-    statuses: item.statuses ?? [],
+    statuses: STAGE_ORDER.filter((status) => item.statuses?.includes(status)),
     domains: item.domains?.length ? item.domains : ['OTHER'],
     logo: orUndefined(item.logo),
     website: orUndefined(item.website),
