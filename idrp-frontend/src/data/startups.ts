@@ -763,7 +763,7 @@ export const startups: Startup[] = [
     id: 18,
     name: 'Neuraforesight Private Limited',
     sector: 'HEALTH TECH',
-    statuses: ['FUNDED'],
+    statuses: ['INCUBATED', 'FUNDED'],
     domains: ['HEALTH_TECH'],
     logo: '/startups/logo/Neuraforesight.jpeg',
     website: '',

@@ -755,7 +755,7 @@
   {
     "name": "Neuraforesight Private Limited",
     "sector": "HEALTH TECH",
-    "statuses": ["FUNDED"],
+    "statuses": ["INCUBATED", "FUNDED"],
     "domains": [
       "HEALTH_TECH"
     ],
