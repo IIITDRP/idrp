@@ -2,7 +2,9 @@
   {
     "name": "Cre8Hub",
     "sector": "SOCIAL TECH",
-    "statuses": ["PRE_INCUBATED"],
+    "statuses": [
+      "PRE_INCUBATED"
+    ],
     "domains": [
       "OTHER"
     ],
@@ -63,7 +65,9 @@
   {
     "name": "Evento",
     "sector": "SOCIAL TECH",
-    "statuses": ["PRE_INCUBATED"],
+    "statuses": [
+      "PRE_INCUBATED"
+    ],
     "domains": [
       "OTHER"
     ],
@@ -124,7 +128,9 @@
   {
     "name": "Friend In Fog",
     "sector": "AUTO TECH",
-    "statuses": ["PRE_INCUBATED"],
+    "statuses": [
+      "PRE_INCUBATED"
+    ],
     "domains": [
       "AUTO_TECH"
     ],
@@ -171,7 +177,10 @@
   {
     "name": "Aatrangi",
     "sector": "HEALTH TECH",
-    "statuses": ["INCUBATED", "FUNDED"],
+    "statuses": [
+      "INCUBATED",
+      "FUNDED"
+    ],
     "domains": [
       "HEALTH_TECH"
     ],
@@ -231,7 +240,9 @@
   {
     "name": "MLera",
     "sector": "ED TECH",
-    "statuses": ["PRE_INCUBATED"],
+    "statuses": [
+      "PRE_INCUBATED"
+    ],
     "domains": [
       "EDTECH"
     ],
@@ -278,7 +289,9 @@
   {
     "name": "BookMyTurf",
     "sector": "COMMERCE TECH",
-    "statuses": ["PRE_INCUBATED"],
+    "statuses": [
+      "PRE_INCUBATED"
+    ],
     "domains": [
       "OTHER"
     ],
@@ -339,7 +352,9 @@
   {
     "name": "V-Gyan",
     "sector": "ED TECH",
-    "statuses": ["PRE_INCUBATED"],
+    "statuses": [
+      "PRE_INCUBATED"
+    ],
     "domains": [
       "EDTECH"
     ],
@@ -386,7 +401,9 @@
   {
     "name": "Deep Traits",
     "sector": "PEOPLE TECH",
-    "statuses": ["PRE_INCUBATED"],
+    "statuses": [
+      "PRE_INCUBATED"
+    ],
     "domains": [
       "OTHER"
     ],
@@ -461,7 +478,9 @@
   {
     "name": "Kisan Voice",
     "sector": "AGRI TECH",
-    "statuses": ["PRE_INCUBATED"],
+    "statuses": [
+      "PRE_INCUBATED"
+    ],
     "domains": [
       "OTHER"
     ],
@@ -515,7 +534,9 @@
   {
     "name": "Removation",
     "sector": "DESIGN TECH",
-    "statuses": ["PRE_INCUBATED"],
+    "statuses": [
+      "PRE_INCUBATED"
+    ],
     "domains": [
       "OTHER"
     ],
@@ -569,7 +590,9 @@
   {
     "name": "SmartNest",
     "sector": "DEEP TECH",
-    "statuses": ["PRE_INCUBATED"],
+    "statuses": [
+      "PRE_INCUBATED"
+    ],
     "domains": [
       "DEEP_TECH"
     ],
@@ -616,7 +639,9 @@
   {
     "name": "Sparkle Studio",
     "sector": "DESIGN TECH",
-    "statuses": ["PRE_INCUBATED"],
+    "statuses": [
+      "PRE_INCUBATED"
+    ],
     "domains": [
       "OTHER"
     ],
@@ -670,7 +695,10 @@
   {
     "name": "Cipherion",
     "sector": "CYBERSECURITY",
-    "statuses": ["INCUBATED", "FUNDED"],
+    "statuses": [
+      "INCUBATED",
+      "FUNDED"
+    ],
     "domains": [
       "OTHER"
     ],
@@ -716,7 +744,10 @@
   {
     "name": "NEXR Technology Private Limited",
     "sector": "HEALTH TECH",
-    "statuses": ["INCUBATED", "FUNDED"],
+    "statuses": [
+      "INCUBATED",
+      "FUNDED"
+    ],
     "domains": [
       "HEALTH_TECH"
     ],
@@ -755,7 +786,10 @@
   {
     "name": "Neuraforesight Private Limited",
     "sector": "HEALTH TECH",
-    "statuses": ["INCUBATED", "FUNDED"],
+    "statuses": [
+      "INCUBATED",
+      "FUNDED"
+    ],
     "domains": [
       "HEALTH_TECH"
     ],
@@ -801,7 +835,9 @@
   {
     "name": "SphuraNex",
     "sector": "HEALTH TECH",
-    "statuses": ["INCUBATED"],
+    "statuses": [
+      "INCUBATED"
+    ],
     "domains": [
       "HEALTH_TECH"
     ],
@@ -848,7 +884,9 @@
   {
     "name": "Step-In",
     "sector": "DEEP TECH",
-    "statuses": ["PRE_INCUBATED"],
+    "statuses": [
+      "PRE_INCUBATED"
+    ],
     "domains": [
       "DEEP_TECH"
     ],
@@ -895,7 +933,9 @@
   {
     "name": "MediRaksha",
     "sector": "HEALTH TECH",
-    "statuses": ["PRE_INCUBATED"],
+    "statuses": [
+      "PRE_INCUBATED"
+    ],
     "domains": [
       "HEALTH_TECH"
     ],
@@ -963,7 +1003,9 @@
   {
     "name": "VayuCharge",
     "sector": "DEEP TECH",
-    "statuses": ["PRE_INCUBATED"],
+    "statuses": [
+      "PRE_INCUBATED"
+    ],
     "domains": [
       "DEEP_TECH"
     ],
@@ -987,7 +1029,9 @@
   {
     "name": "Jnana Setu",
     "sector": "ED TECH",
-    "statuses": ["PRE_INCUBATED"],
+    "statuses": [
+      "PRE_INCUBATED"
+    ],
     "domains": [
       "EDTECH"
     ],
@@ -1062,7 +1106,9 @@
   {
     "name": "CheTechs",
     "sector": "AUTO TECH",
-    "statuses": ["PRE_INCUBATED"],
+    "statuses": [
+      "PRE_INCUBATED"
+    ],
     "domains": [
       "AUTO_TECH"
     ],
@@ -1101,7 +1147,9 @@
   {
     "name": "Acumen Intelligence",
     "sector": "AI / SAAS",
-    "statuses": ["PRE_INCUBATED"],
+    "statuses": [
+      "PRE_INCUBATED"
+    ],
     "domains": [
       "AI_SAAS"
     ],
@@ -1140,7 +1188,9 @@
   {
     "name": "Sleepy1",
     "sector": "TRAVEL TECH",
-    "statuses": ["PRE_INCUBATED"],
+    "statuses": [
+      "PRE_INCUBATED"
+    ],
     "domains": [
       "TRAVEL_TECH"
     ],
@@ -1186,7 +1236,9 @@
   {
     "name": "Yntra Sparks",
     "sector": "ED TECH",
-    "statuses": ["PRE_INCUBATED"],
+    "statuses": [
+      "PRE_INCUBATED"
+    ],
     "domains": [
       "EDTECH"
     ],
@@ -1225,7 +1277,9 @@
   {
     "name": "Gigzy",
     "sector": "PLATFORM TECH",
-    "statuses": ["PRE_INCUBATED"],
+    "statuses": [
+      "PRE_INCUBATED"
+    ],
     "domains": [
       "PLATFORM_TECH"
     ],
@@ -1278,7 +1332,9 @@
   {
     "name": "PetalPath",
     "sector": "ED TECH",
-    "statuses": ["PRE_INCUBATED"],
+    "statuses": [
+      "PRE_INCUBATED"
+    ],
     "domains": [
       "EDTECH"
     ],
@@ -1324,7 +1380,9 @@
   {
     "name": "Fuelwise",
     "sector": "LOGISTICS TECH",
-    "statuses": ["PRE_INCUBATED"],
+    "statuses": [
+      "PRE_INCUBATED"
+    ],
     "domains": [
       "OTHER"
     ],
@@ -1377,7 +1435,9 @@
   {
     "name": "Rescrapx",
     "sector": "AUTO TECH",
-    "statuses": ["PRE_INCUBATED"],
+    "statuses": [
+      "PRE_INCUBATED"
+    ],
     "domains": [
       "AUTO_TECH"
     ],
@@ -1416,7 +1476,9 @@
   {
     "name": "AUKAAT",
     "sector": "FINTECH",
-    "statuses": ["PRE_INCUBATED"],
+    "statuses": [
+      "PRE_INCUBATED"
+    ],
     "domains": [
       "OTHER"
     ],
@@ -1462,7 +1524,9 @@
   {
     "name": "ManoSetu AI",
     "sector": "AI / MENTAL HEALTH",
-    "statuses": ["PRE_INCUBATED"],
+    "statuses": [
+      "PRE_INCUBATED"
+    ],
     "domains": [
       "AI_SAAS",
       "HEALTH_TECH"
@@ -1487,7 +1551,9 @@
   {
     "name": "Aitric",
     "sector": "IOT / SMART ENERGY",
-    "statuses": ["PRE_INCUBATED"],
+    "statuses": [
+      "PRE_INCUBATED"
+    ],
     "domains": [
       "IOT_SMART_ENERGY"
     ],
@@ -1554,7 +1620,9 @@
   {
     "name": "HostelSync",
     "sector": "HOSTEL MANAGEMENT",
-    "statuses": ["PRE_INCUBATED"],
+    "statuses": [
+      "PRE_INCUBATED"
+    ],
     "domains": [
       "OTHER"
     ],
@@ -1593,7 +1661,9 @@
   {
     "name": "Benzene",
     "sector": "DECENTRALIZED COMPUTING",
-    "statuses": ["PRE_INCUBATED"],
+    "statuses": [
+      "PRE_INCUBATED"
+    ],
     "domains": [
       "OTHER"
     ],
@@ -1646,7 +1716,9 @@
   {
     "name": "Mentiq",
     "sector": "AI / CAREER ADVISORY",
-    "statuses": ["PRE_INCUBATED"],
+    "statuses": [
+      "PRE_INCUBATED"
+    ],
     "domains": [
       "AI_SAAS"
     ],
@@ -1692,7 +1764,9 @@
   {
     "name": "MotionIQ",
     "sector": "SPORTS TECH",
-    "statuses": ["PRE_INCUBATED"],
+    "statuses": [
+      "PRE_INCUBATED"
+    ],
     "domains": [
       "OTHER"
     ],
@@ -1731,7 +1805,9 @@
   {
     "name": "Trividhi Labs Pvt Ltd",
     "sector": "DEEP TECH",
-    "statuses": ["INCUBATED"],
+    "statuses": [
+      "INCUBATED"
+    ],
     "domains": [
       "DEEP_TECH"
     ],
@@ -1770,7 +1846,9 @@
   {
     "name": "Exobios Private Limited",
     "sector": "HEALTH TECH",
-    "statuses": ["INCUBATED"],
+    "statuses": [
+      "INCUBATED"
+    ],
     "domains": [
       "HEALTH_TECH"
     ],
@@ -1809,7 +1887,9 @@
   {
     "name": "ANUTHANTRA PRIVATE LIMITED",
     "sector": "HEALTH TECH",
-    "statuses": ["INCUBATED"],
+    "statuses": [
+      "INCUBATED"
+    ],
     "domains": [
       "HEALTH_TECH"
     ],
@@ -1876,7 +1956,9 @@
   {
     "name": "TrueEd",
     "sector": "EDTECH",
-    "statuses": ["PRE_INCUBATED"],
+    "statuses": [
+      "PRE_INCUBATED"
+    ],
     "domains": [
       "EDTECH"
     ],
@@ -1922,7 +2004,9 @@
   {
     "name": "Satatham Kritam Innovative Technology Solutions Pvt Ltd",
     "sector": "DEEP TECH",
-    "statuses": ["INCUBATED"],
+    "statuses": [
+      "INCUBATED"
+    ],
     "domains": [
       "DEEP_TECH"
     ],
@@ -1953,7 +2037,9 @@
   {
     "name": "Quantum-World Ventures Private Limited",
     "sector": "DEEP TECH / QUANTUM",
-    "statuses": ["INCUBATED"],
+    "statuses": [
+      "INCUBATED"
+    ],
     "domains": [
       "DEEP_TECH"
     ],
@@ -1976,6 +2062,47 @@
         "role": "Director",
         "linkedin": null,
         "email": "director@quantumworld.in",
+        "imageUrl": null
+      }
+    ],
+    "teamMembers": []
+  },
+  {
+    "name": "PHYNETIX",
+    "sector": "DEEP TECH / SEMICONDUCTOR AI",
+    "statuses": [
+      "INCUBATED"
+    ],
+    "domains": [
+      "DEEP_TECH",
+      "AI_SAAS"
+    ],
+    "logo": "/startups/logo/phynetix.jpg",
+    "website": "https://phynetix.com",
+    "onePager": null,
+    "brief": "PHYNETIX is a deep-tech company developing physics-informed AI models and cross-process intelligence for semiconductor manufacturing and advanced packaging. Its technology combines physical laws, simulation and process data to predict thermal and mechanical behaviour, connect insights across manufacturing steps, guide process optimization and accelerate development, with an initial focus on hybrid bonding.",
+    "contactEmail": "aswin.pitchiya@phynetix.com",
+    "techFacultyMentors": [],
+    "founders": [
+      {
+        "name": "Aswin Prathap Pitchiya",
+        "role": "Founder",
+        "linkedin": null,
+        "email": "aswin.pitchiya@phynetix.com",
+        "imageUrl": null
+      },
+      {
+        "name": "Karthik Raja",
+        "role": "Founder",
+        "linkedin": null,
+        "email": "pkrajamech@gmail.com",
+        "imageUrl": null
+      },
+      {
+        "name": "Lakshmi",
+        "role": "Founder",
+        "linkedin": null,
+        "email": "pkrajamechanical@gmail.com",
         "imageUrl": null
       }
     ],

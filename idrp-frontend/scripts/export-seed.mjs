@@ -53,7 +53,7 @@ await withDataLoader(async (load) => {
     startups.map((s) => ({
       name: s.name,
       sector: blank(s.sector),
-      status: s.status,
+      statuses: s.statuses,
       domains: s.domains,
       logo: blank(s.logo),
       website: blank(s.website),
