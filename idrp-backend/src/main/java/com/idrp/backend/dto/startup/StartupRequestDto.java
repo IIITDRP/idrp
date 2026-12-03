@@ -1,6 +1,7 @@
 package com.idrp.backend.dto.startup;
 
-import com.idrp.backend.entity.StartupCategory;
+import com.idrp.backend.entity.StartupDomain;
+import com.idrp.backend.entity.StartupStatus;
 import com.idrp.backend.entity.StartupPerson;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -25,8 +26,13 @@ public class StartupRequestDto {
     @Size(max = 100)
     private String sector;
 
-    @NotEmpty(message = "At least one category is required")
-    private List<StartupCategory> categories;
+    @NotEmpty(message = "At least one status is required")
+    @Size(max = 3, message = "A startup cannot have more than 3 statuses")
+    private List<StartupStatus> statuses;
+
+    @NotEmpty(message = "At least one domain is required")
+    @Size(max = 9, message = "A startup cannot have more than 9 domains")
+    private List<StartupDomain> domains;
 
     @Size(max = 255)
     private String logo;

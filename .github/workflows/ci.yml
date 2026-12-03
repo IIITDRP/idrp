@@ -73,6 +73,13 @@ jobs:
         working-directory: idrp-frontend
         run: npm ci
 
+      - name: Seed JSON is in sync with src/data
+        working-directory: idrp-frontend
+        run: |
+          npm run export-seed
+          git diff --exit-code -- ../idrp-backend/src/main/resources/seed \
+            || (echo "::error::Run 'npm run export-seed' in idrp-frontend and commit the seed files." && exit 1)
+
       - name: Build frontend
         working-directory: idrp-frontend
         run: npm run build
