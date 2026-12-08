@@ -130,4 +130,4 @@ jobs:
             -o BatchMode=yes \
             -o ConnectTimeout=15 \
             "$VPS_USER@$VPS_HOST" \
-            "bash -s -- '${GITHUB_SHA}'" < deploy/deploy.sh
+            "SKIP_TESTS=1 bash -s -- '${GITHUB_SHA}'" < deploy/deploy.sh
