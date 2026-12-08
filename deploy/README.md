@@ -10,9 +10,10 @@ Browser ──HTTPS──> nginx :443 ─┬─ /            -> /opt/idrp/fronte
                                └─ /uploads/*   -> /var/idrp/uploads            (admin uploads)
 ```
 
-Recommended order: **stage first on a test hostname** (for example `beta.idrp.in`, or
-the VPS IP over plain HTTP for a quick look), check everything, then move the real domain
-off Vercel (step 10).
+**Status:** live. `idrp.in` / `www.idrp.in` point at the VPS and Vercel is no longer used.
+Releases are automatic: every push to `main` that passes CI is deployed by GitHub Actions
+(see [Releases](#releases) below). Steps 1–10 are kept as the record of how the server was
+built, and as the recipe for rebuilding it.
 
 Paths and names used below: OS user `idrp`, repo checkout `/opt/idrp/repo`, secrets in
 `/etc/idrp/`, uploads in `/var/idrp/uploads`, backups in `/var/backups/idrp`.
@@ -73,13 +74,17 @@ chown root:idrp /etc/idrp/*.env && chmod 640 /etc/idrp/*.env
 cp /opt/idrp/repo/deploy/systemd/idrp-backend.service /etc/systemd/system/
 systemctl daemon-reload && systemctl enable idrp-backend
 chmod +x /opt/idrp/repo/deploy/*.sh
-sudo -u idrp /opt/idrp/repo/deploy/deploy.sh origin/<branch-to-test>
+sudo -u idrp SKIP_TESTS=1 /opt/idrp/repo/deploy/deploy.sh origin/main
 ```
 
-`deploy.sh` runs the backend tests (they need Docker; set `SKIP_TESTS=1` if Docker is not
-installed on the VPS, since CI runs them anyway), builds both apps, starts the backend,
-waits for `/actuator/health` to report UP, and only then switches the website to the new
-build. It keeps the last 5 releases; `deploy/rollback.sh` goes back one.
+`deploy.sh [ref]` (default `origin/main`; CI passes the exact commit SHA) fetches `main`,
+builds that commit in a temporary git worktree, starts the new backend, waits for
+`/actuator/health` to report UP, and only then switches the website to the new build.
+If anything fails after the backend was switched, it restores the previous release and
+restarts it. Release names are `YYYYMMDD-HHMMSS-<sha>`; the one it replaced is recorded in
+`/opt/idrp/previous-good-release` for `rollback.sh`. `SKIP_TESTS=1` skips the backend tests
+(they need Docker, which the VPS does not have; CI already ran them). Old releases are not
+pruned automatically.
 
 On this **first** start the backend creates the schema, imports the website content
 (`SEED_STATIC_DATA=true`) and creates the super-admin. Check the log:
@@ -142,20 +147,39 @@ Restore: `pg_restore -h 127.0.0.1 -U idrp_app -d idrp_db --clean db-YYYY-MM-DD.d
 - [ ] `systemctl stop idrp-backend`: pages still show (static fallback); a contact form
       submission still goes through (Web3Forms fallback). Then start the backend again.
 
-## 10. Moving the domain off Vercel
+## 10. Moving the domain off Vercel (done)
 
 1. Lower the DNS TTL for `idrp.in` / `www.idrp.in` to 300 s a day ahead.
 2. Change the A records to the VPS IP (remove the Vercel CNAME/ALIAS records).
 3. Run step 6 for the real domain as soon as DNS resolves to the VPS.
 4. Run the checklist again on `https://www.idrp.in`.
-5. Only then remove the domain from the Vercel project, and delete `idrp-frontend/vercel.json`.
+5. Only then remove the domain from the Vercel project, and delete `idrp-frontend/vercel.json`
+   (the file is still in the repo and can be deleted).
+
+## Releases
+
+Merge or push to `main`. The **IDRP CI** workflow (`.github/workflows/ci.yml`) runs the
+backend tests and the frontend build, then the **Deploy to Production VPS** job SSHes in as
+`VPS_USER` and runs this repo's `deploy/deploy.sh <sha>` with `SKIP_TESTS=1`. Watch it under
+the repository's **Actions** tab. Only one deploy runs at a time; a second push waits.
+
+GitHub repository secrets it needs:
+
+| Secret | Value |
+|---|---|
+| `VPS_SSH_KEY` | Private key whose public half is in that user's `~/.ssh/authorized_keys` on the VPS |
+| `VPS_KNOWN_HOSTS` | Output of `ssh-keyscan <vps-ip>` |
+| `VPS_HOST` | VPS IP or hostname |
+| `VPS_USER` | OS user the deploy runs as; it must own `/opt/idrp` and be allowed to restart `idrp-backend` (step 2) |
+
+Run the manual **VPS SSH Connection Test** workflow to check them.
 
 ## Day-to-day
 
 | Task | Command |
 |---|---|
-| Release | `sudo -u idrp /opt/idrp/repo/deploy/deploy.sh origin/main` |
-| Roll back | `sudo -u idrp /opt/idrp/repo/deploy/rollback.sh` |
+| Release | push to `main` (manual fallback: `sudo -u idrp SKIP_TESTS=1 /opt/idrp/repo/deploy/deploy.sh origin/main`) |
+| Roll back | `sudo -u idrp /opt/idrp/repo/deploy/rollback.sh` (swaps to the previous release; running it again swaps back) |
 | Backend logs | `journalctl -u idrp-backend -f` |
 | nginx logs | `tail -f /var/log/nginx/error.log` |
 | Re-import website content | set `SEED_STATIC_DATA=true`, restart, set back to `false` (updates in place, never duplicates) |

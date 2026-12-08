@@ -1,6 +1,6 @@
 # IDRP Backend
 
-Spring Boot (Java 21, Maven) REST API backing the IDRP website and admin dashboard, backed by PostgreSQL with JWT-based authentication.
+Spring Boot 4 (Java 17+, Maven) REST API backing the IDRP website and admin dashboard, backed by PostgreSQL with JWT-based authentication.
 
 ## Package structure
 
@@ -19,8 +19,9 @@ com.idrp.backend
 
 ## Prerequisites
 
-- Java 21+ and Maven (or use the bundled `./mvnw`)
-- A running PostgreSQL instance
+- Java 17+ (production runs 21) and Maven (or use the bundled `./mvnw`)
+- A running PostgreSQL instance (16 in production)
+- Docker, for the tests (they start their own PostgreSQL container)
 
 ## Database setup
 
@@ -35,7 +36,7 @@ GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO idrp_app;
 GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO idrp_app;
 ```
 
-Schema is managed by **Flyway** (`src/main/resources/db/migration`). `V1__baseline.sql` creates every table; each later change is a new `V<n>__description.sql`. Hibernate runs with `ddl-auto=validate`, so the app refuses to start if an entity and the migrated schema disagree (the test suite checks this against a real PostgreSQL). Never edit a migration that has already run anywhere.
+Schema is managed by **Flyway** (`src/main/resources/db/migration`). `V1__baseline.sql` creates every table; each later change is a new `V<n>__description.sql` (currently `V2__startup_multiple_statuses.sql` and `V3__neuraforesight_incubated.sql`). Hibernate runs with `ddl-auto=validate`, so the app refuses to start if an entity and the migrated schema disagree (the test suite checks this against a real PostgreSQL). Never edit a migration that has already run anywhere.
 
 
 ## Configure (local dev)
@@ -87,9 +88,13 @@ Runs on `http://localhost:8080` by default. To run against the `application-prod
 ## Test
 
 ```
-./mvnw test        # unit/context test
-./mvnw clean verify  # full build incl. packaging
+./mvnw test          # all tests; starts a throwaway PostgreSQL 16 container (needs Docker)
+./mvnw clean verify  # full build incl. packaging (what CI runs)
 ```
+
+The integration tests import `TestcontainersConfiguration`, run every Flyway migration on a fresh
+database and validate the entities against it, so a broken migration fails the build before it
+can reach production.
 
 ### Manual smoke test (curl)
 
@@ -133,7 +138,7 @@ All responses are wrapped in `ApiResponse<T>` (`{success, message, data}`). List
 |---|---|---|---|---|
 | Auth | `/api/auth` | login, register, refresh, logout | – | – |
 | Admins | `/api/admins` | – | – | full CRUD |
-| Startups | `/api/startups` | GET (`category` filters by membership in `categories[]`, `search`) — response has `categories: StartupCategory[]` (a startup can hold more than one, e.g. `INCUBATED` + `FUNDED`), and each founder/mentor/team-member person now has `imageUrl` | create/update | delete |
+| Startups | `/api/startups` | GET (`status`, `domain`, `search` filters) — response has `statuses: StartupStatus[]` (`PRE_INCUBATED`, `INCUBATED`, `FUNDED`; a startup can hold several) and `domains: StartupDomain[]`; each founder/mentor/team-member person has `imageUrl` | create/update | delete |
 | Startup applications | `/api/startup-applications` | POST (submit) | list/get/update | delete |
 | Events | `/api/events` | GET (`upcoming` filter) | create/update | delete |
 | Event registrations | `/api/event-registrations` | POST (submit) | list/get/update | delete |
@@ -152,6 +157,7 @@ All responses are wrapped in `ApiResponse<T>` (`{success, message, data}`). List
 | Impact numbers | `/api/impact-numbers` | GET | create/update | delete |
 | NAIN projects | `/api/nain-projects` | GET | create/update | delete |
 | CoE updates | `/api/coe-updates` | GET (`coeName` filter) | create/update | delete |
+| Audit logs | `/api/audit-logs` | – | – | list |
 | File uploads | `/api/files/upload` | – | upload (images/PDF only, sanitized folder) | – |
 | Static uploads | `/uploads/**` | GET (serves uploaded files) | – | – |
 
@@ -176,5 +182,6 @@ app.seed-static-data=true
 ## Known limitations / recommendations for later
 
 - Refresh tokens are stored as plaintext UUIDs (not hashed) and aren't rotated on use — acceptable for now given server-side revocation works, but hashing + rotation would be a meaningful hardening step.
+- `/api/startup-applications`, `/api/program-applications`, `/api/event-registrations`, `/api/course-registrations` and `/api/job-applications` still exist, but the website now sends every form to `/api/inquiries`.
 - File storage is local disk (`/var/idrp/uploads` on the VPS, included in `deploy/backup.sh`). Rate-limit buckets are in memory, which is correct for one instance; move them to Redis if the app is ever scaled out.
 - No full-text search — the `search` query params added to Startup/Program/Mentor/Resource/Job do a simple case-insensitive `LIKE` match on name/title only.

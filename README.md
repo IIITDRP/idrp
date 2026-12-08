@@ -7,8 +7,11 @@ idrp/
   idrp-frontend/   Vue 3 + Vite + TypeScript site and admin panel
   idrp-backend/    Spring Boot 4 + PostgreSQL API (Flyway migrations)
   deploy/          VPS deployment kit: nginx, systemd, deploy/rollback/backup scripts, guide
-  .github/         CI: backend tests (PostgreSQL via Testcontainers), frontend type-check + build
+  .github/         CI/CD: backend tests, seed-sync check, frontend build, auto-deploy of main
 ```
+
+Live at **https://www.idrp.in**, served from a single Hostinger VPS (nginx + Spring Boot +
+PostgreSQL 16). Every push to `main` that passes CI is deployed automatically.
 
 ## How the pieces fit
 
@@ -26,7 +29,7 @@ idrp/
 
 ## Local development
 
-Needs Java 21, Node 22, and Docker (for the tests and the simplest local database).
+Needs Java 17+ (the build targets 17; production runs 21), Node 22, and Docker (for the tests and the simplest local database).
 
 ```bash
 # 1. Database (throwaway PostgreSQL 16, same as production)
@@ -57,4 +60,18 @@ are gitignored.
 
 ## Deployment
 
-See [deploy/README.md](deploy/README.md).
+Merging or pushing to `main` is a release. The **IDRP CI** workflow
+(`.github/workflows/ci.yml`) runs on every push and pull request to `main`:
+
+1. **Backend**: `./mvnw verify` against PostgreSQL 16 (Flyway migrations + tests).
+2. **Frontend**: `npm ci`, checks the backend seed JSON matches `src/data`, `npm run build`.
+3. **Deploy** (pushes to `main` only, after both jobs pass): SSHes into the VPS and runs
+   `deploy/deploy.sh <commit-sha>`, which builds that exact commit, health-checks the new
+   backend and only then switches the site over. A failed deploy restores the previous
+   release automatically.
+
+Pull requests get steps 1 and 2 only. Work on a branch, open a PR, merge when green.
+The SSH credentials live in the repository secrets `VPS_SSH_KEY`, `VPS_KNOWN_HOSTS`,
+`VPS_HOST` and `VPS_USER`; the manual **VPS SSH Connection Test** workflow checks them.
+
+Server setup, rollback and backups: [deploy/README.md](deploy/README.md).
