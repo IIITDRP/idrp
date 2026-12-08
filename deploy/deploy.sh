@@ -165,7 +165,7 @@ if [[ -f /etc/idrp/frontend.env ]]; then
     set +a
 fi
 
-npm run build
+npm run build </dev/null
 
 if [[ ! -d dist || -z "$(find dist -mindepth 1 -maxdepth 1 -print -quit)" ]]; then
     echo "ERROR: Frontend build output is missing or empty." >&2
