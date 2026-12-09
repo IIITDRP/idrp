@@ -57,13 +57,13 @@
     "name": "Mr. Ravi Dalavayi",
     "designation": "Technician",
     "profileImageUrl": "/team-ravi.jpeg",
-    "linkedinUrl": "https://www.linkedin.com/",
+    "linkedinUrl": null,
     "profileUrl": null,
     "displayOrder": 7,
     "active": true
   },
   {
-    "name": "Miss. Khushi Koppad",
+    "name": "Ms. Khushi Koppad",
     "designation": "DevOps Engineer",
     "profileImageUrl": "/team-khushi.jpeg",
     "linkedinUrl": "https://www.linkedin.com/in/khushi-vikram-koppad-6974422a7/",
@@ -75,7 +75,7 @@
     "name": "Ms. Sunita Hebli",
     "designation": "Program Associate",
     "profileImageUrl": "/team-sunita.jpeg",
-    "linkedinUrl": "https://www.linkedin.com/",
+    "linkedinUrl": null,
     "profileUrl": null,
     "displayOrder": 9,
     "active": true
