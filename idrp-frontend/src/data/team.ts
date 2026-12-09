@@ -56,10 +56,10 @@ export const teamMembers: TeamMember[] = [
     role: 'Technician',
     image: '/team-ravi.jpeg',
     imageAlt: 'Ravi',
-    linkedinUrl: 'https://www.linkedin.com/',
+    linkedinUrl: '',
   },
   {
-    name: 'Miss. Khushi Koppad',
+    name: 'Ms. Khushi Koppad',
     role: 'DevOps Engineer',
     image: '/team-khushi.jpeg',
     imageAlt: 'Khushi',
@@ -70,7 +70,7 @@ export const teamMembers: TeamMember[] = [
     role: 'Program Associate',
     image: '/team-sunita.jpeg',
     imageAlt: 'Sunita',
-    linkedinUrl: 'https://www.linkedin.com/',
+    linkedinUrl: '',
   },
 ]
 

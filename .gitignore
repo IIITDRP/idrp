@@ -31,3 +31,6 @@ uploads/
 
 # --- Env ---
 .env
+
+# --- Internal PRD docs (local only) ---
+prd/
