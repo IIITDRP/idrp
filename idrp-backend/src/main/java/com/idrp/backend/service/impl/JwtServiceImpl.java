@@ -1,13 +1,19 @@
+
 package com.idrp.backend.service.impl;
 
 import com.idrp.backend.entity.Admin;
+import com.idrp.backend.entity.User;
+import com.idrp.backend.entity.UserAccountStatus;
 import com.idrp.backend.service.JwtService;
+
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
+
 import jakarta.annotation.PostConstruct;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -26,25 +32,35 @@ public class JwtServiceImpl implements JwtService {
     @Value("${app.jwt.expiration}")
     private long jwtExpiration;
 
+    @Value("${app.jwt.user-access-expiration}")
+    private long userAccessExpiration;
+
+    @Value("${app.jwt.registration-token-expiration:1800000}")
+    private long registrationTokenExpiration;
+
     private Key signInKey;
 
     @PostConstruct
     void validateSecret() {
+
         byte[] keyBytes;
+
         try {
             keyBytes = Decoders.BASE64.decode(jwtSecret);
         } catch (IllegalArgumentException e) {
             throw new IllegalStateException(
-                    "app.jwt.secret is not valid standard Base64 (found: '" + e.getMessage() + "'). " +
-                    "Generate one with `openssl rand -base64 64` - avoid Base64-URL variants that contain '-' or '_'.", e);
+                    "Invalid JWT Base64 secret", e);
         }
+
         if (keyBytes.length < 32) {
             throw new IllegalStateException(
-                    "app.jwt.secret decodes to only " + keyBytes.length +
-                    " bytes; HS256 requires at least 32 bytes. Generate a longer secret with `openssl rand -base64 64`.");
+                    "JWT secret must contain at least 32 bytes");
         }
+
         this.signInKey = Keys.hmacShaKeyFor(keyBytes);
     }
+
+    // Admin token generation
 
     @Override
     public String generateToken(Admin admin) {
@@ -52,18 +68,78 @@ public class JwtServiceImpl implements JwtService {
     }
 
     @Override
-    public String generateToken(Map<String, Object> extraClaims, Admin admin) {
+    public String generateToken(
+            Map<String, Object> extraClaims,
+            Admin admin) {
+
         extraClaims.put("role", admin.getRole().name());
         extraClaims.put("adminId", admin.getId());
+        extraClaims.put("tokenType", "ADMIN");
+
+        return buildToken(
+                extraClaims,
+                admin.getEmail(),
+                jwtExpiration
+        );
+    }
+
+    // Normal User access token generation
+
+    @Override
+    public String generateUserToken(User user) {
+
+        Map<String, Object> claims = new HashMap<>();
+
+        claims.put("userId", user.getId());
+        claims.put("role", "USER");
+        claims.put("tokenType", "USER");
+
+        return buildToken(
+                claims,
+                user.getEmail(),
+                userAccessExpiration
+        );
+    }
+
+    // Registration verification token generation
+
+    @Override
+    public String generateRegistrationToken(User user) {
+
+        Map<String, Object> claims = new HashMap<>();
+
+        claims.put("userId", user.getId());
+        claims.put("tokenType", "REGISTRATION");
+
+        return buildToken(
+                claims,
+                user.getEmail(),
+                registrationTokenExpiration
+        );
+    }
+
+    // Shared JWT builder
+
+    private String buildToken(
+            Map<String, Object> claims,
+            String subject,
+            long expiration) {
+
+        Date now = new Date();
 
         return Jwts.builder()
-                .setClaims(extraClaims)
-                .setSubject(admin.getEmail())
-                .setIssuedAt(new Date(System.currentTimeMillis()))
-                .setExpiration(new Date(System.currentTimeMillis() + jwtExpiration))
-                .signWith(getSignInKey(), SignatureAlgorithm.HS256)
+                .setClaims(claims)
+                .setSubject(subject)
+                .setIssuedAt(now)
+                .setExpiration(
+                        new Date(now.getTime() + expiration))
+                .signWith(
+                        getSignInKey(),
+                        SignatureAlgorithm.HS256)
                 .compact();
     }
+
+    // Common JWT methods
 
     @Override
     public String extractUsername(String token) {
@@ -71,22 +147,91 @@ public class JwtServiceImpl implements JwtService {
     }
 
     @Override
-    public <T> T extractClaim(String token, Function<Claims, T> claimsResolver) {
-        final Claims claims = extractAllClaims(token);
-        return claimsResolver.apply(claims);
+    public String extractTokenType(String token) {
+        return extractClaim(
+                token,
+                claims -> claims.get("tokenType", String.class)
+        );
     }
 
     @Override
-    public boolean isTokenValid(String token, Admin admin) {
-        final String username = extractUsername(token);
-        return username.equals(admin.getEmail()) && !isTokenExpired(token);
+    public <T> T extractClaim(
+            String token,
+            Function<Claims, T> claimsResolver) {
+
+        Claims claims = extractAllClaims(token);
+
+        return claimsResolver.apply(claims);
     }
+
+    // Admin token validation
+
+    @Override
+    public boolean isTokenValid(String token, Admin admin) {
+
+        String tokenType = extractTokenType(token);
+        String username = extractUsername(token);
+
+        return (tokenType == null || "ADMIN".equals(tokenType))
+                && username.equals(admin.getEmail())
+                && !isTokenExpired(token);
+    }
+
+    // Normal User token validation
+
+    @Override
+    public boolean isUserTokenValid(String token, User user) {
+
+        String tokenType = extractTokenType(token);
+        String username = extractUsername(token);
+
+        Long tokenUserId = extractClaim(
+                token,
+                claims -> claims.get("userId", Long.class)
+        );
+
+        return "USER".equals(tokenType)
+                && username.equals(user.getEmail())
+                && user.getId().equals(tokenUserId)
+                && !isTokenExpired(token);
+    }
+
+    // Registration token validation
+
+    @Override
+    public boolean isRegistrationTokenValid(
+            String token,
+            User user) {
+
+        String tokenType = extractTokenType(token);
+        String username = extractUsername(token);
+
+        Long tokenUserId = extractClaim(
+                token,
+                claims -> claims.get("userId", Long.class)
+        );
+
+        return "REGISTRATION".equals(tokenType)
+                && username.equals(user.getEmail())
+                && user.getId().equals(tokenUserId)
+                && user.getAccountStatus()
+                        == UserAccountStatus.PENDING_VERIFICATION
+                && !isTokenExpired(token);
+    }
+
+    // Token expiry validation
 
     private boolean isTokenExpired(String token) {
-        return extractClaim(token, Claims::getExpiration).before(new Date());
+        return extractClaim(
+                token,
+                Claims::getExpiration
+        ).before(new Date());
     }
 
+    // Extract JWT claims
+
     private Claims extractAllClaims(String token) {
+
         return Jwts.parserBuilder()
                 .setSigningKey(getSignInKey())
                 .build()

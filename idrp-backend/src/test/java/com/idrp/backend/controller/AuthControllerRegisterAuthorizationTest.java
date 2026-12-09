@@ -1,5 +1,6 @@
 package com.idrp.backend.controller;
 
+import com.idrp.backend.security.CustomUserDetailsService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.idrp.backend.config.JwtAuthenticationFilter;
 import com.idrp.backend.config.RateLimitFilter;
@@ -12,6 +13,7 @@ import com.idrp.backend.repository.AdminRepository;
 import com.idrp.backend.service.AuthService;
 import com.idrp.backend.service.CustomAdminDetailsService;
 import com.idrp.backend.service.JwtService;
+import com.idrp.backend.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.security.autoconfigure.web.servlet.SecurityFilterAutoConfiguration;
@@ -28,6 +30,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 
 /**
  * Regression coverage for this audit's headline fix: POST /api/auth/register used to be
@@ -61,6 +64,12 @@ class AuthControllerRegisterAuthorizationTest {
 
     @MockitoBean
     private AdminRepository adminRepository;
+
+    @MockitoBean
+    private UserRepository userRepository;
+
+    @MockitoBean
+    private CustomUserDetailsService customUserDetailsService;
 
     private CreateAdminRequestDto validPayload() {
         return CreateAdminRequestDto.builder()

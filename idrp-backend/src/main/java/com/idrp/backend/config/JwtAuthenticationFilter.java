@@ -1,19 +1,29 @@
+
 package com.idrp.backend.config;
 
 import com.idrp.backend.entity.Admin;
+import com.idrp.backend.entity.User;
+import com.idrp.backend.entity.UserAccountStatus;
 import com.idrp.backend.repository.AdminRepository;
+import com.idrp.backend.repository.UserRepository;
+import com.idrp.backend.security.CustomUserDetails;
 import com.idrp.backend.service.JwtService;
+
 import io.jsonwebtoken.JwtException;
+
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
-import jakarta.servlet.http.*;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
 import lombok.RequiredArgsConstructor;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -24,11 +34,12 @@ import java.io.IOException;
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
-    private static final Logger log = LoggerFactory.getLogger(JwtAuthenticationFilter.class);
+    private static final Logger log =
+            LoggerFactory.getLogger(JwtAuthenticationFilter.class);
 
     private final JwtService jwtService;
-    private final UserDetailsService userDetailsService;
     private final AdminRepository adminRepository;
+    private final UserRepository userRepository;
 
     @Override
     protected void doFilterInternal(
@@ -45,41 +56,97 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         final String jwt = authHeader.substring(7);
-        final String userEmail;
 
         try {
-            userEmail = jwtService.extractUsername(jwt);
-        } catch (JwtException | IllegalArgumentException e) {
-            // Expired/malformed/invalid-signature tokens: leave the request unauthenticated
-            // rather than letting the exception escape the filter chain (GlobalExceptionHandler
-            // can't catch exceptions thrown from a servlet Filter). Spring Security's own
-            // authorization check will then produce a clean 401 for protected endpoints.
-            log.debug("Rejecting invalid bearer token: {}", e.getMessage());
-            filterChain.doFilter(request, response);
-            return;
-        }
+            String tokenType = jwtService.extractTokenType(jwt);
+            String email = jwtService.extractUsername(jwt);
 
-        if (userEmail != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-            UserDetails userDetails = this.userDetailsService.loadUserByUsername(userEmail);
-
-            Admin admin = adminRepository.findByEmail(userEmail).orElse(null);
-
-            // Deactivated accounts (Admin.active=false) must lose access immediately, not just
-            // at their next login - CustomAdminDetailsService.isEnabled() only gets enforced by
-            // AuthenticationManager during login, so it's checked again here explicitly.
-            if (admin != null && Boolean.TRUE.equals(admin.getActive()) && jwtService.isTokenValid(jwt, admin)) {
-                UsernamePasswordAuthenticationToken authToken =
-                        new UsernamePasswordAuthenticationToken(
-                                userDetails,
-                                null,
-                                userDetails.getAuthorities()
-                        );
-
-                authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                SecurityContextHolder.getContext().setAuthentication(authToken);
+            if (email == null ||
+                    SecurityContextHolder.getContext().getAuthentication() != null) {
+                filterChain.doFilter(request, response);
+                return;
             }
+
+            if ("ADMIN".equals(tokenType) || tokenType == null) {
+                authenticateAdmin(jwt, email, request);
+            } else if ("USER".equals(tokenType)) {
+                authenticateUser(jwt, email, request);
+            } else {
+                // REGISTRATION tokens and unknown token types
+                // must never authenticate normal API requests.
+                log.debug("Rejected unsupported JWT token type");
+            }
+
+        } catch (JwtException | IllegalArgumentException e) {
+            log.debug("Rejecting invalid bearer token: {}", e.getMessage());
+        } catch (UsernameNotFoundException e) {
+            log.debug("JWT subject does not match an existing account");
         }
 
         filterChain.doFilter(request, response);
+    }
+
+    private void authenticateAdmin(
+            String jwt,
+            String email,
+            HttpServletRequest request
+    ) {
+
+        Admin admin = adminRepository.findByEmail(email).orElse(null);
+
+        if (admin == null ||
+                !Boolean.TRUE.equals(admin.getActive()) ||
+                !jwtService.isTokenValid(jwt, admin)) {
+            return;
+        }
+
+        var authorities = java.util.List.of(
+                new org.springframework.security.core.authority.SimpleGrantedAuthority(
+                        "ROLE_" + admin.getRole().name()
+                )
+        );
+
+       UsernamePasswordAuthenticationToken authentication =
+        new UsernamePasswordAuthenticationToken(
+                email,
+                null,
+                authorities
+        );
+
+        authentication.setDetails(
+                new WebAuthenticationDetailsSource().buildDetails(request)
+        );
+
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+    }
+
+    private void authenticateUser(
+            String jwt,
+            String email,
+            HttpServletRequest request
+    ) {
+
+        User user = userRepository.findByEmail(email).orElse(null);
+
+        if (user == null ||
+                user.getAccountStatus() != UserAccountStatus.ACTIVE ||
+                !jwtService.isUserTokenValid(jwt, user)) {
+            return;
+        }
+
+        CustomUserDetails userDetails = new CustomUserDetails(user);
+
+        UsernamePasswordAuthenticationToken authentication =
+                new UsernamePasswordAuthenticationToken(
+                        userDetails,
+                        null,
+                        userDetails.getAuthorities()
+                );
+
+        authentication.setDetails(
+                new WebAuthenticationDetailsSource().buildDetails(request)
+        );
+
+        SecurityContextHolder.getContext().setAuthentication(authentication);
     }
 }
