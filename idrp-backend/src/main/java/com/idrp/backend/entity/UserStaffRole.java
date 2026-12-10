@@ -45,7 +45,7 @@ public class UserStaffRole {
     @Builder.Default
     private UserStaffRoleStatus status = UserStaffRoleStatus.ACTIVE;
 
-    @Column(name = "assignment_reason")
+    @Column(name = "assignment_reason", columnDefinition = "TEXT")
     private String assignmentReason;
 
     @Column(name = "revoked_at")

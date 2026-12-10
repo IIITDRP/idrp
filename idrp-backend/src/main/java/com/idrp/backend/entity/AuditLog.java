@@ -8,6 +8,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 @Entity
 @Table(name = "audit_logs")
@@ -17,6 +18,9 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 public class AuditLog {
+
+    private static final ZoneId AUDIT_TIME_ZONE =
+            ZoneId.of("Asia/Kolkata");
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -49,8 +53,8 @@ public class AuditLog {
     @Column(name = "entity_id", length = 40)
     private String entityId;
 
-    // Audit timestamp
-    @Column(nullable = false)
+    // Existing timestamp column: timestamp without timezone
+    @Column(nullable = false, updatable = false)
     private LocalDateTime timestamp;
 
     // Request and device information
@@ -75,7 +79,7 @@ public class AuditLog {
     @PrePersist
     public void prePersist() {
         if (timestamp == null) {
-            timestamp = LocalDateTime.now();
+            timestamp = LocalDateTime.now(AUDIT_TIME_ZONE);
         }
     }
 }
