@@ -32,9 +32,11 @@ public class JwtServiceImpl implements JwtService {
     @Value("${app.jwt.expiration}")
     private long jwtExpiration;
 
-    @Value("${app.jwt.user-access-expiration}")
+    // User access token: defaults to 10 minutes.
+    @Value("${app.jwt.user-access-expiration:600000}")
     private long userAccessExpiration;
 
+    // Registration verification token: defaults to 30 minutes.
     @Value("${app.jwt.registration-token-expiration:1800000}")
     private long registrationTokenExpiration;
 
