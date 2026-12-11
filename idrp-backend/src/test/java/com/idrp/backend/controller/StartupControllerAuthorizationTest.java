@@ -14,6 +14,9 @@ import com.idrp.backend.repository.AdminRepository;
 import com.idrp.backend.service.CustomAdminDetailsService;
 import com.idrp.backend.service.JwtService;
 import com.idrp.backend.service.StartupService;
+import com.idrp.backend.repository.UserRepository;
+import com.idrp.backend.security.CustomUserDetailsService;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.security.autoconfigure.web.servlet.SecurityFilterAutoConfiguration;
@@ -65,6 +68,11 @@ class StartupControllerAuthorizationTest {
 
     @MockitoBean
     private AdminRepository adminRepository;
+    @MockitoBean
+    private UserRepository userRepository;
+
+    @MockitoBean
+    private CustomUserDetailsService customUserDetailsService;
 
     private StartupRequestDto validPayload() {
         StartupRequestDto dto = new StartupRequestDto();
