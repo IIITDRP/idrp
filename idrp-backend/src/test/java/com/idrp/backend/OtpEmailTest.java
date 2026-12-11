@@ -1,3 +1,4 @@
+
 package com.idrp.backend;
 
 import com.idrp.backend.entity.OtpPurpose;
@@ -17,7 +18,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 
-@SpringBootTest
+@SpringBootTest(properties = "management.health.mail.enabled=false")
 @ActiveProfiles("test")
 @Import(TestcontainersConfiguration.class)
 class OtpEmailTest {
